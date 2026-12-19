@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4efec">
+<title>كويز تفاعلي لمادة الأطفال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #4d3533;
+  --ink70: rgba(77,53,51,.7);
+  --hairline: rgba(77,53,51,.12);
+  --teal: #73a89a;
+  --red: #c2453f;
+  --green: #4f8f6b;
+  --bg: #f4efec;
+  --card: #fdfcfb;
+  --serif: "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
+  --sans: "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { -webkit-text-size-adjust:100%; }
+body {
+  background:var(--bg); color:var(--ink); font-family:var(--sans);
+  font-size:14px; line-height:24px; min-height:100vh;
+}
+button { font-family:inherit; cursor:pointer; }
+.eyebrow { text-align:center; padding:20px 16px 16px; font-size:13px; color:var(--ink70); letter-spacing:.3px; }
+.card {
+  background:var(--card); border-radius:24px 24px 0 0;
+  box-shadow:0 1px 2px rgba(37,31,33,.06), 0 6px 18px rgba(37,31,33,.05);
+  max-width:560px; margin:0 auto; padding:28px 20px 48px; min-height:calc(100vh - 60px);
+}
+.title { font-family:var(--serif); font-size:26px; line-height:1.3; font-weight:600; color:var(--ink); text-align:center; }
+.section { margin-top:28px; animation:fadein .25s ease; }
+@keyframes fadein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+.motivation {
+  text-align:center; font-family:var(--serif); font-size:17px; line-height:1.6;
+  color:var(--teal); padding:6px 4px 18px; min-height:52px; font-weight:600;
+}
+.btn {
+  display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+  border-radius:16px; padding:15px 18px; font-size:15px; line-height:22px;
+  border:1px solid var(--hairline); background:#fff; color:var(--ink);
+  transition:all .15s ease; text-align:center;
+}
+.btn:active { transform:scale(.99); }
+.btn + .btn { margin-top:10px; }
+.btn-primary { background:var(--ink); color:#fdfcfb; border-color:var(--ink); font-weight:600; }
+.btn-ghost { background:transparent; border-color:transparent; color:var(--ink70); font-size:13px; padding:10px; }
+.btn-small { width:auto; padding:8px 16px; font-size:13px; border-radius:999px; }
+.grouplabel { font-family:var(--serif); font-size:20px; font-weight:600; margin-bottom:14px; text-align:center; }
+.stagebtn { justify-content:space-between; }
+.stagebtn .meta { font-size:12px; color:var(--ink70); font-weight:400; }
+.done-tag { color:var(--green); font-size:12px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+.exit { border:1px solid var(--hairline); background:#fff; color:var(--ink70); border-radius:999px; padding:6px 14px; font-size:12px; }
+.counter { font-size:12px; color:var(--ink70); font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
+.bar { height:6px; background:rgba(77,53,51,.08); border-radius:999px; overflow:hidden; margin-bottom:20px; }
+.bar i { display:block; height:100%; background:var(--teal); width:0; transition:width .3s ease; border-radius:999px; }
+.q-en { direction:ltr; text-align:left; font-size:16px; line-height:25px; font-weight:600; color:var(--ink); }
+.q-ar { direction:rtl; text-align:right; font-size:13px; line-height:22px; color:var(--ink70); margin-top:8px; }
+.opt {
+  display:block; width:100%; text-align:right; padding:13px 15px; margin-top:10px;
+  border:1px solid var(--hairline); background:#fff; border-radius:14px;
+  font-size:14px; line-height:21px; color:var(--ink); transition:all .15s ease;
+}
+.opt .en { display:block; direction:ltr; text-align:left; font-size:14px; }
+.opt .ar { display:block; font-size:12px; color:var(--ink70); margin-top:3px; }
+.opt:active { transform:scale(.995); }
+.opt.ok { background:#eef6f1; border-color:var(--green); }
+.opt.bad { background:#fbeeed; border-color:var(--red); }
+.opt.dim { opacity:.62; }
+.tf-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.tf-row .opt { margin-top:0; text-align:center; font-weight:600; }
+.feedback { margin-top:16px; padding:13px 15px; border-radius:14px; font-size:13px; line-height:22px; }
+.feedback.ok { background:#eef6f1; color:#2f6a4c; }
+.feedback.bad { background:#fbeeed; color:#96342f; }
+.feedback b { display:block; font-size:13px; margin-bottom:4px; }
+.feedback .ex { display:block; direction:ltr; text-align:left; font-size:12px; line-height:20px; }
+.feedback .ar { display:block; margin-top:6px; color:var(--ink70); font-size:12px; line-height:21px; }
+.warn { text-align:center; font-size:12px; color:var(--red); margin-top:12px; }
+.score { font-family:var(--serif); font-size:40px; font-weight:700; text-align:center; color:var(--ink); direction:ltr; }
+.scorelbl { text-align:center; font-size:13px; color:var(--ink70); margin-top:2px; }
+.review { margin-top:22px; }
+.review h3 { font-family:var(--serif); font-size:17px; font-weight:600; margin-bottom:10px; }
+.rev { border-top:1px solid var(--hairline); padding:12px 0; }
+.rev .q { direction:ltr; text-align:left; font-size:13px; line-height:21px; font-weight:600; }
+.rev .a { font-size:12px; line-height:20px; margin-top:5px; }
+.rev .a.bad { color:var(--red); }
+.rev .a.ok { color:var(--green); }
+.rev .ex { direction:ltr; text-align:left; font-size:12px; line-height:20px; color:var(--ink70); margin-top:6px; }
+.hide { display:none; }
+</style>
+</head>
+<body>
+<div class="eyebrow">✨ Made by Osman ✨</div>
+<main class="card">
+  <h1 class="title">كويز تفاعلي لمادة الأطفال</h1>
+  <div id="app"></div>
+</main>
+<script>
+const PHRASES = [
+  "سؤال ورا سؤال.. وإنت اللي هيفضل فاكر لما الكل ينسى 🔥",
+  "الغلط هنا مجاني. في الامتحان بفلوس. غلط براحتك واتعلم 🎯",
+  "مفيش تعريف في الباب ده أقوى منك. مفيش ❌",
+  "إنت مش بتحفظ.. إنت بتثبّت. ودي الحاجة اللي بتفضل 😈",
+  "زمايلك لسه بيقرأوا. إنت بتحل. دي الفرق 🏆",
+  "قفل المرحلة دي وهتحس إن الباب بقى تحت إيدك 🚀",
+  "ركّز في الفرق بينهم.. هو ده اللي بييجي في الامتحان 💀"
+];
+
+const STAGES = [
+  {
+    id: 1,
+    name: "المرحلة الأولى",
+    sub: "عرّف المصطلح",
+    questions: [
+      { kind:"mcq", en:"It is an infection of the lungs, in which the alveoli become filled with pus and fluid.", ar:"عدوى تصيب الرئتين وتمتلئ فيها الحويصلات الهوائية بالصديد والسوائل.",
+        o:[["Pneumonia","الالتهاب الرئوي"],["Bronchial Asthma","الربو الشعبي"],["Tonsillitis","التهاب اللوزتين"],["Tonsillectomy","استئصال اللوزتين"]], c:0,
+        ex:"Pneumonia is an infection of the lungs; the alveoli fill with pus and fluid, which makes breathing painful and limits oxygen intake." },
+      { kind:"mcq", en:"It is the most common chronic disease of childhood, an inflammatory disease of the airways characterized by mucosal edema and mucus production.", ar:"هو أكثر الأمراض المزمنة شيوعًا في مرحلة الطفولة، مرض التهابي يصيب الشعب الهوائية ويتميز بوذمة الغشاء المخاطي وإنتاج المخاط.",
+        o:[["Pharyngitis","التهاب البلعوم"],["Bronchial Asthma","الربو الشعبي"],["Nasopharyngitis","التهاب الأنف والبلعوم"],["Pneumonia","الالتهاب الرئوي"]], c:1,
+        ex:"Asthma is the most common chronic disease of childhood and can begin at any age; it is an inflammatory disease of the airways with mucosal edema and mucus production." },
+      { kind:"mcq", en:"It is the surgical removal of the tonsils.", ar:"هو الإزالة الجراحية للوزتين.",
+        o:[["Tonsillitis","التهاب اللوزتين"],["Tonsillectomy","استئصال اللوزتين"],["Pharyngitis","التهاب البلعوم"],["Nasopharyngitis","التهاب الأنف والبلعوم"]], c:1,
+        ex:"Tonsillectomy is the surgical removal of the tonsils; indications include 5 or more infections of the tonsils per year despite therapy." },
+      { kind:"mcq", en:"In young children: fever, sneezing, vomiting, or diarrhea. In older children: dryness and irritation of the nose/throat, sneezing, aches, and cough.", ar:"في الأطفال الصغار: حمى، عطس، تقيؤ أو إسهال. في الأطفال الأكبر سنًا: جفاف وتهيج في الأنف/الحلق، عطس، آلام وسعال.",
+        o:[["Pharyngitis","التهاب البلعوم"],["Tonsillitis","التهاب اللوزتين"],["Nasopharyngitis","التهاب الأنف والبلعوم"],["Bronchial Asthma","الربو الشعبي"]], c:2,
+        ex:"This is nasopharyngitis: in young children fever, sneezing, vomiting or diarrhea; in older children dryness and irritation of the nose/throat, sneezing, aches and cough." },
+      { kind:"mcq", en:"In young children: fever, malaise, anorexia, and headaches. In older children: fever, headache, difficulty swallowing, and abdominal pain.", ar:"في الأطفال الصغار: حمى، تعب، فقدان الشهية وصداع. في الأطفال الأكبر سنًا: حمى، صداع، صعوبة في البلع وألم في البطن.",
+        o:[["Nasopharyngitis","التهاب الأنف والبلعوم"],["Pharyngitis","التهاب البلعوم"],["Tonsillectomy","استئصال اللوزتين"],["Pneumonia","الالتهاب الرئوي"]], c:1,
+        ex:"This is pharyngitis: in young children fever, malaise, anorexia and headaches; in older children fever, headache, difficulty swallowing and abdominal pain." },
+      { kind:"mcq", en:"Masses of lymphoid tissue in pairs, often occurring with pharyngitis.", ar:"كتل من النسيج الليمفاوي في أزواج، تحدث غالبًا مع التهاب البلعوم.",
+        o:[["Tonsillitis","التهاب اللوزتين"],["Tonsillectomy","استئصال اللوزتين"],["Pneumonia","الالتهاب الرئوي"],["Bronchial Asthma","الربو الشعبي"]], c:0,
+        ex:"Tonsillitis is masses of lymphoid tissue in pairs, often occurs with pharyngitis, characterized by fever, difficulty swallowing, or respiratory problems causing breathing to take place through the nose." }
+    ]
+  },
+  {
+    id: 2,
+    name: "المرحلة الثانية",
+    sub: "التفاصيل",
+    questions: [
+      { kind:"mcq", en:"In a person with pneumonia, the alveoli are filled with:", ar:"عند الشخص المصاب بالالتهاب الرئوي، تمتلئ الحويصلات الهوائية بـ:",
+        o:[["Air","الهواء"],["Pus and fluid","الصديد والسوائل"],["Mucus only","المخاط فقط"],["Lymphoid tissue","النسيج الليمفاوي"]], c:1,
+        ex:"The alveoli fill with pus and fluid, which makes breathing painful and limits oxygen intake." },
+      { kind:"mcq", en:"Pneumonia can be caused by:", ar:"يمكن أن يسبب الالتهاب الرئوي:",
+        o:[["Bacteria only","البكتيريا فقط"],["Viruses only","الفيروسات فقط"],["Bacteria, viruses, and fungi","البكتيريا والفيروسات والفطريات"],["Fungi only","الفطريات فقط"]], c:2,
+        ex:"Many different germs can cause pneumonia, including bacteria, viruses, and fungi." },
+      { kind:"mcq", en:"Bronchial asthma:", ar:"الربو الشعبي:",
+        o:[["Can begin at any age","يمكن أن يبدأ في أي عمر"],["Begins only in early childhood","يبدأ فقط في الطفولة المبكرة"],["Begins only in adolescence","يبدأ فقط في المراهقة"],["Begins only in adulthood","يبدأ فقط في البلوغ"]], c:0,
+        ex:"Asthma is the most common chronic disease of childhood and can begin at any age." },
+      { kind:"mcq", en:"Indications for tonsillectomy include:", ar:"تشمل مؤشرات استئصال اللوزتين:",
+        o:[["5 or more infections of the tonsils per year despite therapy","5 أو أكثر من حالات التهاب اللوزتين سنويًا رغم العلاج"],["3 or more infections of the tonsils per year despite therapy","3 أو أكثر من حالات التهاب اللوزتين سنويًا رغم العلاج"],["5 or more infections of the tonsils per month","5 أو أكثر من حالات التهاب اللوزتين شهريًا"],["One infection of the tonsils despite therapy","حالة واحدة من التهاب اللوزتين رغم العلاج"]], c:0,
+        ex:"Indications for tonsillectomy include \"5 or more infections of the tonsils per year despite therapy.\"" },
+      { kind:"mcq", en:"Which of these is a symptom of nasopharyngitis in young children?", ar:"أي من هذه الأعراض يظهر في التهاب الأنف والبلعوم عند الأطفال الصغار؟",
+        o:[["Vomiting","التقيؤ"],["Difficulty swallowing","صعوبة البلع"],["Abdominal pain","ألم في البطن"],["Anorexia","فقدان الشهية"]], c:0,
+        ex:"In young children nasopharyngitis causes fever, sneezing, vomiting, or diarrhea." },
+      { kind:"mcq", en:"In older children, pharyngitis is characterized by:", ar:"في الأطفال الأكبر سنًا، يتميز التهاب البلعوم بـ:",
+        o:[["Dryness and irritation of the nose/throat, sneezing, aches, and cough","جفاف وتهيج الأنف/الحلق، عطس، آلام وسعال"],["Fever, headache, difficulty swallowing, and abdominal pain","حمى، صداع، صعوبة في البلع وألم في البطن"],["Fever, sneezing, vomiting, or diarrhea","حمى، عطس، تقيؤ أو إسهال"],["Mucosal edema and mucus production","وذمة الغشاء المخاطي وإنتاج المخاط"]], c:1,
+        ex:"In older children pharyngitis causes fever, headache, difficulty swallowing, and abdominal pain." },
+      { kind:"mcq", en:"Tonsillitis often occurs with:", ar:"غالبًا ما يحدث التهاب اللوزتين مع:",
+        o:[["Pneumonia","الالتهاب الرئوي"],["Pharyngitis","التهاب البلعوم"],["Bronchial asthma","الربو الشعبي"],["Tonsillectomy","استئصال اللوزتين"]], c:1,
+        ex:"Tonsillitis is masses of lymphoid tissue in pairs, often occurs with pharyngitis." }
+    ]
+  },
+  {
+    id: 3,
+    name: "المرحلة الثالثة",
+    sub: "صح / خطأ",
+    questions: [
+      { kind:"tf", en:"Pneumonia is an infection of the lungs.", ar:"الالتهاب الرئوي هو عدوى تصيب الرئتين.", c:true,
+        ex:"Pneumonia is an infection of the lungs." },
+      { kind:"tf", en:"The alveoli are small sacs in the lungs that fill with air when a healthy person breathes.", ar:"الحويصلات الهوائية أكياس صغيرة في الرئتين تمتلئ بالهواء عندما يتنفس الشخص السليم.", c:true,
+        ex:"The lungs are made up of small sacs called alveoli, which fill with air when a healthy person breathes." },
+      { kind:"tf", en:"In pneumonia the alveoli fill with air, which makes breathing easier.", ar:"في الالتهاب الرئوي تمتلئ الحويصلات بالهواء، مما يجعل التنفس أسهل.", c:false,
+        ex:"False: the alveoli fill with pus and fluid, which makes breathing painful and limits oxygen intake." },
+      { kind:"tf", en:"Bronchial asthma can begin at any age.", ar:"الربو الشعبي يمكن أن يبدأ في أي عمر.", c:true,
+        ex:"Asthma is the most common chronic disease of childhood and can begin at any age." },
+      { kind:"tf", en:"Asthma is an inflammatory disease of the airways characterized by mucosal edema and mucus production.", ar:"الربو مرض التهابي يصيب الشعب الهوائية يتميز بوذمة الغشاء المخاطي وإنتاج المخاط.", c:true,
+        ex:"It is an inflammatory disease of the airways characterized by mucosal edema and mucus production." },
+      { kind:"tf", en:"Tonsillectomy is indicated after 3 or more infections of the tonsils per year despite therapy.", ar:"يُستأصل اللوزتان بعد 3 أو أكثر من حالات التهاب اللوزتين سنويًا رغم العلاج.", c:false,
+        ex:"False: the indication is 5 or more infections of the tonsils per year despite therapy." },
+      { kind:"tf", en:"In older children, nasopharyngitis causes dryness and irritation of the nose/throat.", ar:"في الأطفال الأكبر سنًا، يسبب التهاب الأنف والبلعوم جفاف وتهيج الأنف/الحلق.", c:true,
+        ex:"In older children: dryness and irritation of the nose/throat, sneezing, aches, and cough." },
+      { kind:"tf", en:"Anorexia and headaches are symptoms of pharyngitis in young children.", ar:"فقدان الشهية والصداع من أعراض التهاب البلعوم عند الأطفال الصغار.", c:true,
+        ex:"In young children pharyngitis causes fever, malaise, anorexia, and headaches." },
+      { kind:"tf", en:"Tonsillitis is characterized by fever, difficulty swallowing, or respiratory problems causing breathing to take place through the nose.", ar:"يتميز التهاب اللوزتين بالحمى، صعوبة البلع، أو مشاكل تنفسية تجبر التنفس على أن يحدث من الأنف.", c:true,
+        ex:"Characterized by fever, difficulty swallowing, or respiratory problems causing breathing to take place through the nose." },
+      { kind:"tf", en:"In young children, pharyngitis is characterized by dryness and irritation of the nose and throat.", ar:"في الأطفال الصغار، يتميز التهاب البلعوم بجفاف وتهيج الأنف والحلق.", c:false,
+        ex:"False: dryness and irritation of the nose/throat belongs to nasopharyngitis in older children." }
+    ]
+  }
+];
+
+const LS_KEY = 'ped-ch5-progress.v1';
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (e) { progress = {}; }
+function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch (e) {} }
+
+let screen = 'menu';
+let stageIdx = 0;
+let order = [];
+let index = 0;
+let answers = [];
+let warn = false;
+let resetArmed = false;
+let tick = 0;
+
+function phrase() { return PHRASES[tick % PHRASES.length]; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shuffle(a) { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+function qs() { return STAGES[stageIdx].questions; }
+function key(s) { return 'stage_' + s; }
+
+function save(patch) {
+  progress[key(stageIdx)] = Object.assign({ done:false, order, index, answers }, patch);
+  persist();
+}
+
+function startStage(s, fresh) {
+  const q = STAGES[s].questions;
+  stageIdx = s;
+  if (fresh || !progress[key(s)]) {
+    order = shuffle(q.map((_, k) => k));
+    index = 0; answers = []; warn = false;
+    delete progress[key(s)]; persist();
+    screen = 'quiz';
+  } else {
+    const sv = progress[key(s)];
+    order = (Array.isArray(sv.order) && sv.order.length === q.length) ? sv.order.slice() : q.map((_, k) => k);
+    answers = Array.isArray(sv.answers) ? sv.answers : [];
+    index = sv.done ? order.length : Math.min(sv.index || 0, order.length - 1);
+    warn = false;
+    screen = sv.done ? 'results' : 'quiz';
+  }
+  render();
+}
+
+function answer(pick) {
+  if (answers[index]) return;
+  const q = qs()[order[index]];
+  const correct = q.kind === 'tf' ? (pick === q.c) : (pick === q.c);
+  answers[index] = { p: pick, ok: correct };
+  warn = false;
+  save({ answers });
+  render();
+}
+
+function goNext() {
+  if (!answers[index]) { warn = true; render(); return; }
+  const ni = index + 1;
+  warn = false;
+  if (ni >= order.length) {
+    const score = answers.filter(a => a && a.ok).length;
+    save({ index: ni, done:true, score, total: order.length });
+    index = ni; screen = 'results';
+  } else { index = ni; save({ index: ni }); }
+  render();
+}
+
+function goPrev() { if (index > 0) { warn = false; index--; render(); } }
+
+function resetAll() {
+  if (!resetArmed) { resetArmed = true; render(); return; }
+  progress = {}; persist(); resetArmed = false; render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  let h = '';
+
+  if (screen === 'menu') {
+    h += '<div class="section">';
+    h += '<div class="motivation">' + esc(phrase()) + '</div>';
+    STAGES.forEach((st, i) => {
+      const sv = progress[key(i)];
+      const meta = sv && sv.done
+        ? '<span class="done-tag">خلصتها ✓</span>'
+        : (sv ? '<span class="meta">مكمل</span>' : '<span class="meta">' + st.sub + '</span>');
+      h += '<button class="btn stagebtn" onclick="startStage(' + i + ',false)"><span>' + esc(st.name) + '</span>' + meta + '</button>';
+    });
+    h += '<button class="btn btn-ghost" onclick="resetAll()">' + (resetArmed ? 'متأكد؟ دوس تاني' : 'البداية من جديد') + '</button>';
+    h += '</div>';
+  }
+
+  if (screen === 'quiz') {
+    const q = qs()[order[index]];
+    const a = answers[index];
+    const pct = Math.round((index / order.length) * 100);
+    h += '<div class="section">';
+    h += '<div class="topbar"><button class="exit" onclick="goMenu()">خروج</button>';
+    h += '<span class="counter">' + (index + 1) + ' / ' + order.length + '</span></div>';
+    h += '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+    h += '<div class="q-en">' + esc(q.en) + '</div>';
+    h += '<div class="q-ar">' + esc(q.ar) + '</div>';
+
+    if (q.kind === 'tf') {
+      h += '<div class="tf-row">';
+      h += '<button class="opt' + optClass(a, true) + '" onclick="answer(true)"' + (a ? ' disabled' : '') + '>صح</button>';
+      h += '<button class="opt' + optClass(a, false) + '" onclick="answer(false)"' + (a ? ' disabled' : '') + '>خطأ</button>';
+      h += '</div>';
+    } else {
+      q.o.forEach((opt, i) => {
+        h += '<button class="opt' + optClass(a, i) + '" onclick="answer(' + i + ')"' + (a ? ' disabled' : '') + '>';
+        h += '<span class="en">' + esc(opt[0]) + '</span><span class="ar">' + esc(opt[1]) + '</span></button>';
+      });
+    }
+
+    if (a) {
+      h += '<div class="feedback ' + (a.ok ? 'ok' : 'bad') + '"><b>' + (a.ok ? 'صح ✓' : 'غلط ✗') + '</b><span class="ex">' + esc(q.ex) + '</span></div>';
+    }
+    if (warn) h += '<div class="warn">اختار إجابة الأول</div>';
+    h += '<div style="margin-top:18px">';
+    if (a) h += '<button class="btn btn-primary" onclick="goNext()">' + (index + 1 >= order.length ? 'النتيجة' : 'التالي') + '</button>';
+    h += '</div>';
+    h += '</div>';
+  }
+
+  if (screen === 'results') {
+    const sv = progress[key(stageIdx)] || {};
+    const score = sv.score || 0, total = sv.total || order.length;
+    const wrong = [];
+    order.forEach((qi, i) => { const aa = answers[i]; if (!aa || !aa.ok) wrong.push({ q: qs()[qi], a: aa }); });
+    h += '<div class="section">';
+    h += '<div class="motivation">' + esc(phrase()) + '</div>';
+    h += '<div class="score">' + score + ' / ' + total + '</div>';
+    h += '<div class="scorelbl">' + (score === total ? 'المرحلة كاملة صح 🔥' : 'راجع اللي غلطت فيه تحت') + '</div>';
+    if (wrong.length) {
+      h += '<div class="review"><h3>اللي محتاج مراجعة</h3>';
+      wrong.forEach(w => {
+        h += '<div class="rev">';
+        h += '<div class="q">' + esc(w.q.en) + '</div>';
+        if (w.a) h += '<div class="a bad">إجابتك: ' + esc(w.a.p === true ? 'صح' : w.a.p === false ? 'خطأ' : w.q.o[w.a.p][0]) + '</div>';
+        h += '<div class="a ok">الصح: ' + esc(w.q.kind === 'tf' ? (w.q.c ? 'صح' : 'خطأ') : w.q.o[w.q.c][0]) + '</div>';
+        h += '<div class="ex">' + esc(w.q.ex) + '</div>';
+        h += '</div>';
+      });
+      h += '</div>';
+    }
+    h += '<div style="margin-top:22px">';
+    h += '<button class="btn btn-primary" onclick="startStage(' + stageIdx + ',true)">أعد المرحلة</button>';
+    h += '<button class="btn" onclick="goMenu()">رجوع للمراحل</button>';
+    h += '</div>';
+    h += '</div>';
+  }
+
+  app.innerHTML = h;
+  if (screen === 'quiz' && answers[index]) {
+    const fb = document.querySelector('.feedback');
+    if (fb) { fb.scrollIntoView({ block:'center', behavior:'smooth' }); return; }
+  }
+  window.scrollTo(0, 0);
+}
+
+function optClass(a, pick) {
+  if (!a) return '';
+  const q = qs()[order[index]];
+  const isCorrect = q.kind === 'tf' ? (pick === q.c) : (pick === q.c);
+  if (isCorrect) return ' ok';
+  if (a.p === pick) return ' bad';
+  return ' dim';
+}
+
+function goMenu() { screen = 'menu'; warn = false; resetArmed = false; render(); }
+
+setInterval(() => { tick++; const el = document.querySelector('.motivation'); if (el) el.textContent = phrase(); }, 7000);
+
+render();
+</script>
+</body>
+</html>
