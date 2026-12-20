@@ -349,6 +349,7 @@ let stageIdx = 0;
 let order = [];
 let index = 0;
 let answers = [];
+let optOrders = [];
 let warn = false;
 let resetArmed = false;
 let tick = 0;
@@ -360,7 +361,7 @@ function qs() { return STAGES[stageIdx].questions; }
 function key(s) { return 'stage_' + s; }
 
 function save(patch) {
-  progress[key(stageIdx)] = Object.assign({ done:false, order, index, answers }, patch);
+  progress[key(stageIdx)] = Object.assign({ done:false, order, index, answers, optOrders }, patch);
   persist();
 }
 
@@ -369,6 +370,7 @@ function startStage(s, fresh) {
   stageIdx = s;
   if (fresh || !progress[key(s)]) {
     order = shuffle(q.map((_, k) => k));
+    optOrders = q.map(qq => qq.kind === 'mcq' ? shuffle(qq.o.map((_, k) => k)) : null);
     index = 0; answers = []; warn = false;
     delete progress[key(s)]; persist();
     screen = 'quiz';
@@ -376,6 +378,9 @@ function startStage(s, fresh) {
     const sv = progress[key(s)];
     order = (Array.isArray(sv.order) && sv.order.length === q.length) ? sv.order.slice() : q.map((_, k) => k);
     answers = Array.isArray(sv.answers) ? sv.answers : [];
+    optOrders = (Array.isArray(sv.optOrders) && sv.optOrders.length === q.length)
+      ? sv.optOrders
+      : q.map(qq => qq.kind === 'mcq' ? qq.o.map((_, k) => k) : null);
     index = sv.done ? order.length : Math.min(sv.index || 0, order.length - 1);
     warn = false;
     screen = sv.done ? 'results' : 'quiz';
@@ -447,7 +452,8 @@ function render() {
       h += '<button class="opt' + optClass(a, false) + '" onclick="answer(false)"' + (a ? ' disabled' : '') + '>خطأ</button>';
       h += '</div>';
     } else {
-      q.o.forEach((opt, i) => {
+      (optOrders[order[index]] || q.o.map((_, k) => k)).forEach(i => {
+        const opt = q.o[i];
         h += '<button class="opt' + optClass(a, i) + '" onclick="answer(' + i + ')"' + (a ? ' disabled' : '') + '>';
         h += '<span class="en">' + esc(opt[0]) + '</span><span class="ar">' + esc(opt[1]) + '</span></button>';
       });
